@@ -157,11 +157,49 @@ To fill `cards` array, we need to find all `card` nodes, with `idList` value poi
 
 For each carch we want to create element with two nodes: `name` and `url`. Be aware of `{}` inside loop brackets: `"cards" : $.cards[?(@.idList = #LIST.id)]#CARD( { ... } )`
 
+# jlt.exe arguments
+
+There are two ways of define json and jlt: path to file (this is recommended) or as a string. Unfortunately special characters escaping while using -jltString, or -jsonString is complicated, so be aware, if you are stubborn to use it.
+
+use this:
+
+`  jlt -jsonPath somePath -jltPath somePath`
+
+possible, but sometimes unpredictable because of characters escaping:
+
+`  jlt -jsonPath somePath -jltPath "{jlt}"`
+
+`  jlt -jsonString "{json}" -jltString "{jlt}"`
+
+`  jlt -jsonString "{json}" -jltPath somePath`
+
+
+Using -jsonPath and -jltPath if straightforward. Remember to escape characters when using -jsonString and -jltString. For example: 
+```
+$j = '{
+    "name" : $.name ,
+    "lists" : $.lists#LIST(
+        {
+            "name"  : #LIST.name,
+            "cards" : $.cards[?(@.idList = #LIST.id)]#CARD(
+                {
+                    "name" : #CARD.name,
+                    "url"  : #CARD.shortUrl
+                }
+            )
+        }
+    )
+}'
+jlt -jsonPath C:\temp\trello.json -jltString ($j -replace '"','\"')
+```
+
 # TODO
 
 There should be an options to use many jsons as input (one default and other as tags). I should be very easy to implement.
 
-Also some JsonPath elements are missing:`..`,`*`, array slicing. Brackets in conditions are also "must have" feature.
+Also some JsonPath elements are missing:`..`,`*`, array slicing.
+
+Brackets in conditions is also "must have" feature. Conditions interpreter should be improved in general.
 
 # FAQ
 
