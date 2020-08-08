@@ -26,7 +26,7 @@ jlt is made in .NET framework 4.7.2. I have no motivation to convert it into .NE
 
 jlt adds some own syntax, described in examples below.
 
-# EACH JSON is JLT
+# Each JSON is JLT
 
 jlt is json-compatible. It means, you can simply use json as jtl. So this is valid jlt:
 
