@@ -107,6 +107,20 @@ For sake of simplicity, elements separated with space are translated into string
 
 will return one string.
 
+# Arrays concatenation
+
+You can concatenate arrays of string with ```+```:
+
+``` 
+$path.node+.somearray
+```
+
+Since concatenation is made with no separator, you can find this example more useful:
+
+``` 
+$path.node+(@.somearray "\r\n")
+```
+
 # For each loop and tags
 
 You can use brackets inside paths. It makes "for each" syntax. If json node is an array, it will return an array. If not, it will return single element.
