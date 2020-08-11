@@ -112,13 +112,20 @@ will return one string.
 You can concatenate arrays of string with ```+```:
 
 ``` 
-$path.node+.somearray
+$.path.node+.somearray
 ```
 
 Since concatenation is made with no separator, you can find this example more useful:
 
 ``` 
-$path.node+(@.somearray "\r\n")
+$+.path.node(@.somearray "\r\n")
+```
+
+# Arrays concatenation with separator
+
+Since version 3.0 one can define separator when concatenating
+``` 
+$+"\r\n".path.node
 ```
 
 # For each loop and tags
@@ -173,39 +180,45 @@ For each carch we want to create element with two nodes: `name` and `url`. Be aw
 
 # jlt.exe arguments
 
-There are two ways of define json and jlt: path to file (this is recommended) or as a string. Unfortunately special characters escaping while using -jltString, or -jsonString is complicated, so be aware, if you are stubborn to use it.
+There are two ways of define json and jlt: path to file (this is recommended) or as a string. Unfortunately special characters escaping while using the second option is complicated, so be aware, if you are stubborn to use it.
 
 use this:
 
-`  jlt -jsonPath somePath -jltPath somePath`
+`  jlt --jsonPath somePath --jltPath somePath`
 
-possible, but sometimes unpredictable because of characters escaping:
+possible, but use with caution:
 
-`  jlt -jsonPath somePath -jltPath "{jlt}"`
+`  jlt --jsonPath somePath --jltPath "{jlt}"`
 
-`  jlt -jsonString "{json}" -jltString "{jlt}"`
+`  jlt --jsonString "{json}" --jltString "{jlt}"`
 
-`  jlt -jsonString "{json}" -jltPath somePath`
+`  jlt --jsonString "{json}" --jltPath somePath`
 
 
-Using -jsonPath and -jltPath if straightforward. Remember to escape characters when using -jsonString and -jltString. For example: 
+Using -jsonPath and -jltPath is straightforward. Remember to escape characters when using -jsonString and -jltString. For example: 
+
 ```
-$j = '{
-    "name" : $.name ,
-    "lists" : $.lists#LIST(
-        {
-            "name"  : #LIST.name,
-            "cards" : $.cards[?(@.idList = #LIST.id)]#CARD(
-                {
-                    "name" : #CARD.name,
-                    "url"  : #CARD.shortUrl
-                }
-            )
-        }
-    )
-}'
-jlt -jsonPath C:\temp\trello.json -jltString ($j -replace '"','\"')
+jlt.exe --jsonPath C:\temp\trello.json --jltString ('$.lists[1]#LIST($.cards[?(@.idList = #LIST.id)].name)' -replace '"','\"')
 ```
+
+If you are struggle how your real jlt or json looks like, when using --jltString or --jsonString, use --verbose (or -v) option to print them.
+
+## --Pretty
+
+Use --pretty (or -p) option for pretty print output json.
+
+## --AsString
+
+When your jlt returns single string it is saved as json, with all escaping.
+It can be handy, but usually you want just print this string. You can use --AsString (or -s) option:
+
+```
+jlt.exe --jsonPath C:\path\to\trello.json --jltString ('$+.lists[1]#LIST($+"\r\n".cards[?(@.idList = #LIST.id)].name)' -replace '"','\"') -s
+```
+
+Disclaimer: this option is in experimental state at the moment. Remember to make jlt that returns string only. You can achieve that with arrays concatenations (```+``` character before dot, for example ```$+.path.node```). Check example above as well.
+
+Obviously --pretty and --asString are not valid at the same time.
 
 # TODO
 
